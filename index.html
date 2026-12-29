@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="벽걸이 보드">
+<title>벽걸이 시계 &amp; 스케줄 보드</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background-color: #000000; color: #F5F5F7;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif;
+    overflow: hidden; -webkit-user-select: none;
+  }
+  .board { display: table; width: 100%; height: 100%; padding: 28px 24px 20px 24px; table-layout: fixed; }
+  .col-left, .col-right { display: table-cell; vertical-align: top; height: 100%; }
+  .col-left { width: 52%; padding-right: 18px; }
+  .col-right { width: 48%; padding-left: 10px; }
+  .clock-box {
+    background-color: #111114; border: 1px solid #222228;
+    border-radius: 18px; padding: 24px 26px; margin-bottom: 18px; cursor: pointer;
+  }
+  .date-line { font-size: 22px; font-weight: 500; color: #A1A1A6; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .time-line { font-size: 98px; font-weight: 200; line-height: 1.05; letter-spacing: -2px; color: #FFFFFF; }
+  .time-ampm { font-size: 24px; font-weight: 500; color: #FF9F0A; margin-right: 8px; vertical-align: top; display: inline-block; margin-top: 14px; }
+  .time-sec { font-size: 32px; font-weight: 300; color: #636366; margin-left: 6px; }
+  .cal-box { background-color: #111114; border: 1px solid #222228; border-radius: 18px; padding: 18px 20px; }
+  .cal-header { font-size: 18px; font-weight: 600; color: #E5E5EA; margin-bottom: 12px; padding-left: 6px; }
+  .cal-table { width: 100%; border-collapse: collapse; text-align: center; table-layout: fixed; }
+  .cal-table th { font-size: 14px; font-weight: 500; color: #8E8E93; padding-bottom: 10px; }
+  .cal-table td { height: 44px; font-size: 19px; font-weight: 400; color: #D1D1D6; vertical-align: middle; }
+  .cal-sun { color: #FF453A !important; }
+  .cal-sat { color: #64D2FF !important; }
+  .cal-today-num {
+    display: inline-block; width: 36px; height: 36px; line-height: 36px;
+    border-radius: 18px; background-color: #FF9F0A; color: #000000 !important; font-weight: 700;
+  }
+  .sched-box { background-color: #111114; border: 1px solid #222228; border-radius: 18px; padding: 20px 22px; height: 100%; position: relative; }
+  .sched-top { overflow: hidden; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #24242A; }
+  .sched-title { float: left; font-size: 22px; font-weight: 600; color: #FFFFFF; line-height: 34px; }
+  .sched-actions { float: right; }
+  .icon-btn {
+    background-color: #1F1F24; color: #E5E5EA; border: 1px solid #32323A;
+    border-radius: 10px; height: 34px; padding: 0 12px; font-size: 15px;
+    font-weight: 500; margin-left: 6px; cursor: pointer; outline: none;
+  }
+  .btn-accent { background-color: #FF9F0A; color: #000000; border-color: #FF9F0A; font-weight: 700; }
+  .sched-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; max-height: 560px; }
+  .sched-item { display: table; width: 100%; padding: 13px 10px; border-bottom: 1px solid #1E1E24; cursor: pointer; }
+  .sched-item:last-child { border-bottom: none; }
+  .sched-time { display: table-cell; width: 72px; font-size: 17px; font-weight: 600; color: #FF9F0A; vertical-align: middle; }
+  .sched-text { display: table-cell; font-size: 19px; color: #F5F5F7; vertical-align: middle; word-break: break-all; padding-right: 8px; }
+  .sched-del { display: table-cell; width: 34px; text-align: right; vertical-align: middle; }
+  .del-btn { background: none; border: none; color: #636366; font-size: 22px; padding: 2px 6px; cursor: pointer; }
+  .sched-item.done .sched-time { color: #55555A; }
+  .sched-item.done .sched-text { color: #55555A; text-decoration: line-through; }
+  .empty-msg { text-align: center; color: #636366; font-size: 17px; padding: 60px 10px; }
+  .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.78); z-index: 100; }
+  .modal-card { width: 420px; margin: 110px auto 0 auto; background-color: #1C1C21; border: 1px solid #34343D; border-radius: 16px; padding: 22px; }
+  .modal-title { font-size: 20px; font-weight: 600; margin-bottom: 16px; color: #FFFFFF; }
+  .field-label { display: block; font-size: 14px; color: #A1A1A6; margin-bottom: 6px; }
+  .field-input {
+    width: 100%; padding: 12px; font-size: 18px; border-radius: 10px;
+    border: 1px solid #3A3A44; background-color: #101014; color: #FFFFFF;
+    margin-bottom: 14px; outline: none; -webkit-appearance: none;
+  }
+  .modal-btns { text-align: right; margin-top: 6px; }
+  .dim-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: #000000; opacity: 0; pointer-events: none; z-index: 90; }
+  @media screen and (orientation: portrait) {
+    .board { display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 26px 20px 20px 20px; }
+    .col-left, .col-right { display: block; width: 100%; height: auto; padding: 0; }
+    .col-left { margin-bottom: 16px; }
+    .time-line { font-size: 110px; }
+    .sched-list { max-height: 320px; }
+  }
+</style>
+</head>
+<body>
+<div id="dimOverlay" class="dim-overlay"></div>
+<div class="board">
+  <div class="col-left">
+    <div class="clock-box" id="clockBox" title="터치하면 12/24시간 전환">
+      <div class="date-line" id="dateText">----년 --월 --일</div>
+      <div class="time-line" id="timeText">00:00</div>
+    </div>
+    <div class="cal-box">
+      <div class="cal-header" id="calHeader">----년 --월</div>
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th class="cal-sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="cal-sat">토</th>
+          </tr>
+        </thead>
+        <tbody id="calBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-right">
+    <div class="sched-box">
+      <div class="sched-top">
+        <div class="sched-title">오늘의 스케줄</div>
+        <div class="sched-actions">
+          <button type="button" class="icon-btn" id="dimBtn">🌙</button>
+          <button type="button" class="icon-btn" id="clearDoneBtn">완료 정리</button>
+          <button type="button" class="icon-btn btn-accent" id="addBtn">+ 추가</button>
+        </div>
+      </div>
+      <ul class="sched-list" id="schedList"></ul>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal-card">
+    <div class="modal-title">새 스케줄 추가</div>
+    <label class="field-label" for="inputTime">시간 (예: 09:30 / 비워도 됨)</label>
+    <input type="text" id="inputTime" class="field-input" placeholder="09:00" maxlength="5">
+    <label class="field-label" for="inputText">내용</label>
+    <input type="text" id="inputText" class="field-input" placeholder="일정이나 할 일을 입력하세요" maxlength="60">
+    <div class="modal-btns">
+      <button type="button" class="icon-btn" id="cancelBtn">취소</button>
+      <button type="button" class="icon-btn btn-accent" id="saveBtn">저장</button>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  var DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  var STORAGE_KEY = 'ipad2_wall_schedules_v1';
+  var PREF_24H_KEY = 'ipad2_wall_24h_v1';
+  var is24Hour = true, dimLevel = 0, dimValues = [0, 0.45, 0.72], lastDateKey = '', schedules = [];
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function safeGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function safeSet(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+  function loadState() {
+    if (safeGet(PREF_24H_KEY) === '0') { is24Hour = false; }
+    var raw = safeGet(STORAGE_KEY);
+    if (raw !== null) { try { schedules = JSON.parse(raw) || []; return; } catch (e) {} }
+    schedules = [
+      { id: 1, time: '09:00', text: '하루 일정 및 할 일 확인', done: false },
+      { id: 2, time: '14:00', text: '스트레칭 & 물 한 잔', done: false },
+      { id: 3, time: '19:30', text: '저녁 가벼운 산책 30분', done: false }
+    ];
+    saveSchedules();
+  }
+  function saveSchedules() {
+    schedules.sort(function(a, b) {
+      var ta = a.time ? a.time : '99:99', tb = b.time ? b.time : '99:99';
+      if (ta < tb) return -1; if (ta > tb) return 1; return a.id - b.id;
+    });
+    safeSet(STORAGE_KEY, JSON.stringify(schedules));
+  }
+  function updateClock() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    document.getElementById('dateText').innerHTML = y + '년 ' + m + '월 ' + d + '일 ' + DAYS_KR[now.getDay()] + '요일';
+    var hours = now.getHours(), mins = pad2(now.getMinutes()), secs = pad2(now.getSeconds());
+    var timeHtml = '';
+    if (is24Hour) {
+      timeHtml = pad2(hours) + ':' + mins + '<span class="time-sec">' + secs + '</span>';
+    } else {
+      var ampm = hours >= 12 ? '오후' : '오전', h12 = hours % 12; if (h12 === 0) h12 = 12;
+      timeHtml = '<span class="time-ampm">' + ampm + '</span>' + pad2(h12) + ':' + mins + '<span class="time-sec">' + secs + '</span>';
+    }
+    document.getElementById('timeText').innerHTML = timeHtml;
+    var dateKey = y + '-' + m + '-' + d;
+    if (dateKey !== lastDateKey) { lastDateKey = dateKey; renderCalendar(y, m - 1, d); }
+  }
+  function renderCalendar(year, monthIndex, todayDate) {
+    document.getElementById('calHeader').innerHTML = year + '년 ' + (monthIndex + 1) + '월';
+    var firstDay = new Date(year, monthIndex, 1).getDay(), lastDate = new Date(year, monthIndex + 1, 0).getDate();
+    var html = '', day = 1;
+    for (var row = 0; row < 6; row++) {
+      if (day > lastDate) break;
+      html += '<tr>';
+      for (var col = 0; col < 7; col++) {
+        if ((row === 0 && col < firstDay) || day > lastDate) { html += '<td></td>'; }
+        else {
+          var cls = col === 0 ? 'cal-sun' : (col === 6 ? 'cal-sat' : '');
+          html += (day === todayDate) ? '<td><span class="cal-today-num">' + day + '</span></td>' : '<td class="' + cls + '">' + day + '</td>';
+          day++;
+        }
+      }
+      html += '</tr>';
+    }
+    document.getElementById('calBody').innerHTML = html;
+  }
+  function renderSchedules() {
+    var listEl = document.getElementById('schedList');
+    if (schedules.length === 0) {
+      listEl.innerHTML = '<li class="empty-msg">등록된 스케줄이 없습니다.<br>우측 상단 [+ 추가]를 눌러 입력해 보세요.</li>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < schedules.length; i++) {
+      var item = schedules[i], cls = item.done ? 'sched-item done' : 'sched-item';
+      var timeDisp = item.time ? escapeHtml(item.time) : '종일';
+      html += '<li class="' + cls + '" data-id="' + item.id + '">' +
+                '<div class="sched-time">' + timeDisp + '</div>' +
+                '<div class="sched-text">' + escapeHtml(item.text) + '</div>' +
+                '<div class="sched-del"><button type="button" class="del-btn" data-del="' + item.id + '">&times;</button></div>' +
+              '</li>';
+    }
+    listEl.innerHTML = html;
+  }
+  document.getElementById('clockBox').onclick = function() {
+    is24Hour = !is24Hour; safeSet(PREF_24H_KEY, is24Hour ? '1' : '0'); updateClock();
+  };
+  document.getElementById('dimBtn').onclick = function() {
+    dimLevel = (dimLevel + 1) % dimValues.length;
+    document.getElementById('dimOverlay').style.opacity = dimValues[dimLevel];
+  };
+  document.getElementById('clearDoneBtn').onclick = function() {
+    var next = []; for (var i = 0; i < schedules.length; i++) { if (!schedules[i].done) next.push(schedules[i]); }
+    schedules = next; saveSchedules(); renderSchedules();
+  };
+  document.getElementById('schedList').onclick = function(e) {
+    var target = e.target || window.event.srcElement, delId = target.getAttribute('data-del');
+    if (delId) {
+      var next = []; for (var i = 0; i < schedules.length; i++) { if (String(schedules[i].id) !== delId) next.push(schedules[i]); }
+      schedules = next; saveSchedules(); renderSchedules(); return;
+    }
+    var node = target; while (node && node.tagName !== 'LI') { node = node.parentNode; }
+    if (node && node.getAttribute('data-id')) {
+      var itemId = node.getAttribute('data-id');
+      for (var j = 0; j < schedules.length; j++) { if (String(schedules[j].id) === itemId) { schedules[j].done = !schedules[j].done; break; } }
+      saveSchedules(); renderSchedules();
+    }
+  };
+  var modalBg = document.getElementById('modalBg'), inputTime = document.getElementById('inputTime'), inputText = document.getElementById('inputText');
+  document.getElementById('addBtn').onclick = function() { inputTime.value = ''; inputText.value = ''; modalBg.style.display = 'block'; inputText.focus(); };
+  document.getElementById('cancelBtn').onclick = function() { modalBg.style.display = 'none'; };
+  document.getElementById('saveBtn').onclick = function() {
+    var text = inputText.value.replace(/^\s+|\s+$/g, ''), time = inputTime.value.replace(/^\s+|\s+$/g, '');
+    if (!text) return;
+    schedules.push({ id: new Date().getTime(), time: time, text: text, done: false });
+    saveSchedules(); renderSchedules(); modalBg.style.display = 'none';
+  };
+  loadState(); updateClock(); renderSchedules(); setInterval(updateClock, 1000);
+})();
+</script>
+</body>
+</html>
