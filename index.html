@@ -25,39 +25,21 @@
     top: 0; left: 0; right: 0; bottom: 0;
     padding: 22px 10px 10px 10px;
   }
-  .layout-table {
-    display: table;
-    width: 100%;
-    height: 100%;
-    table-layout: fixed;
-  }
-  .col-left, .col-right {
-    display: table-cell;
-    height: 100%;
-    vertical-align: top;
-  }
-  .col-left {
-    width: 56%;
-    padding-right: 10px;
-  }
-  .col-right {
-    width: 44%;
-  }
-  .left-wrap {
+  .board-inner {
     position: relative;
     width: 100%;
     height: 100%;
   }
 
-  /* 왼쪽 상단: 초대형 시계 */
+  /* 상단 전체: 초대형 시계 */
   .clock-box {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 41%;
+    height: 45%;
     background-color: #101014;
     border: 1px solid #24242C;
     border-radius: 16px;
-    padding: 8px 14px;
+    padding: 6px 16px;
     cursor: pointer;
   }
   .clock-inner {
@@ -71,62 +53,70 @@
     text-align: center;
   }
   .date-line {
-    font-size: 32px;
+    font-size: 36px;
     font-weight: 600;
     color: #C8C8D0;
     letter-spacing: -0.5px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
   .time-line {
-    font-size: 172px;
+    font-size: 220px;
     font-weight: 600;
-    line-height: 0.94;
-    letter-spacing: -5px;
+    line-height: 0.92;
+    letter-spacing: -6px;
     color: #FFFFFF;
     white-space: nowrap;
     -webkit-font-feature-settings: "tnum";
     font-feature-settings: "tnum";
   }
   .time-line.mode-12 {
-    font-size: 146px;
+    font-size: 186px;
     letter-spacing: -4px;
   }
   .time-ampm {
-    font-size: 34px;
+    font-size: 46px;
     font-weight: 700;
     color: #FF9F0A;
-    margin-right: 8px;
+    margin-right: 12px;
     vertical-align: top;
     display: inline-block;
-    margin-top: 16px;
+    margin-top: 22px;
     letter-spacing: 0;
   }
   .time-sec {
-    font-size: 46px;
+    font-size: 68px;
     font-weight: 500;
     color: #FF9F0A;
-    margin-left: 6px;
+    margin-left: 10px;
     letter-spacing: 0;
   }
 
-  /* 왼쪽 하단: 꽉 찬 월간 달력 */
+  /* 하단 영역 (왼쪽 작은 달력 + 오른쪽 넓은 스케줄) */
+  .bottom-wrap {
+    position: absolute;
+    top: 46.5%;
+    left: 0; right: 0; bottom: 0;
+  }
+
+  /* 하단 왼쪽: 소형 월간 달력 */
   .cal-box {
     position: absolute;
-    top: 42.5%; left: 0; right: 0; bottom: 0;
+    top: 0; bottom: 0; left: 0;
+    width: 34%;
     background-color: #101014;
     border: 1px solid #24242C;
     border-radius: 16px;
   }
   .cal-header {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
-    color: #F2F2F7;
-    padding: 10px 18px 4px 18px;
-    line-height: 32px;
+    color: #E5E5EA;
+    padding: 8px 14px 0 14px;
+    line-height: 28px;
   }
   .cal-table-wrap {
     position: absolute;
-    top: 46px; left: 8px; right: 8px; bottom: 6px;
+    top: 38px; left: 6px; right: 6px; bottom: 6px;
   }
   .cal-table {
     width: 100%;
@@ -136,16 +126,16 @@
     table-layout: fixed;
   }
   .cal-table th {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 700;
-    color: #98989F;
-    height: 28px;
+    color: #8E8E93;
+    height: 24px;
     vertical-align: middle;
   }
   .cal-table td {
-    font-size: 27px;
+    font-size: 20px;
     font-weight: 600;
-    color: #E5E5EA;
+    color: #D8D8DF;
     vertical-align: middle;
     padding: 0;
   }
@@ -153,10 +143,10 @@
   .cal-sat { color: #64D2FF !important; }
   .cal-day-num {
     display: inline-block;
-    width: 42px;
-    height: 42px;
-    line-height: 42px;
-    border-radius: 21px;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 16px;
   }
   .cal-today {
     background-color: #FF9F0A;
@@ -164,31 +154,31 @@
     font-weight: 700;
   }
   .cal-dot-slot {
-    height: 8px;
-    line-height: 8px;
+    height: 7px;
+    line-height: 7px;
   }
   .cal-dot {
     display: inline-block;
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     border-radius: 3px;
     background-color: #FF9F0A;
     vertical-align: top;
   }
 
-  /* 오른쪽 전체: iCloud 스케줄 */
+  /* 하단 오른쪽: 넓은 iCloud 스케줄 */
   .sched-box {
-    position: relative;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 35.2%; right: 0;
     background-color: #101014;
     border: 1px solid #24242C;
     border-radius: 16px;
   }
   .sched-top {
     position: absolute;
-    top: 0; left: 16px; right: 16px;
-    height: 58px;
+    top: 0; left: 18px; right: 18px;
+    height: 56px;
     border-bottom: 1px solid #26262E;
     overflow: hidden;
   }
@@ -197,11 +187,11 @@
     font-size: 26px;
     font-weight: 700;
     color: #FFFFFF;
-    line-height: 58px;
+    line-height: 56px;
   }
   .sched-actions {
     float: right;
-    padding-top: 10px;
+    padding-top: 9px;
   }
   .icon-btn {
     background-color: #1F1F26;
@@ -210,7 +200,7 @@
     border-radius: 10px;
     height: 38px;
     min-width: 42px;
-    padding: 0 11px;
+    padding: 0 12px;
     font-size: 19px;
     font-weight: 600;
     margin-left: 6px;
@@ -220,7 +210,7 @@
 
   .sched-scroll {
     position: absolute;
-    top: 62px; left: 14px; right: 14px; bottom: 30px;
+    top: 60px; left: 18px; right: 18px; bottom: 28px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -232,14 +222,14 @@
   .ev-row {
     display: table;
     width: 100%;
-    padding: 13px 4px;
+    padding: 12px 4px;
     border-bottom: 1px solid #22222A;
   }
   .ev-row:last-child { border-bottom: none; }
   .ev-time {
     display: table-cell;
-    width: 82px;
-    font-size: 23px;
+    width: 96px;
+    font-size: 25px;
     font-weight: 700;
     color: #FF9F0A;
     vertical-align: top;
@@ -247,16 +237,16 @@
   }
   .ev-title {
     display: table-cell;
-    font-size: 25px;
+    font-size: 27px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.32;
     color: #FFFFFF;
     vertical-align: top;
     word-break: break-word;
   }
   .empty-today {
-    padding: 22px 6px;
-    font-size: 23px;
+    padding: 20px 6px;
+    font-size: 24px;
     color: #8E8E93;
     text-align: center;
   }
@@ -266,21 +256,21 @@
     font-size: 19px;
     font-weight: 700;
     color: #98989F;
-    margin: 14px 0 6px 0;
+    margin: 12px 0 6px 0;
     padding: 12px 4px 4px 4px;
     border-top: 1px solid #2A2A34;
   }
   .up-row {
     display: table;
     width: 100%;
-    padding: 10px 4px;
+    padding: 9px 4px;
     border-bottom: 1px solid #1E1E26;
   }
   .up-row:last-child { border-bottom: none; }
   .up-date {
     display: table-cell;
-    width: 96px;
-    font-size: 20px;
+    width: 108px;
+    font-size: 21px;
     font-weight: 700;
     color: #64D2FF;
     vertical-align: top;
@@ -288,9 +278,9 @@
   }
   .up-body {
     display: table-cell;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.32;
     color: #E5E5EA;
     vertical-align: top;
     word-break: break-word;
@@ -298,12 +288,12 @@
   .up-time {
     color: #FF9F0A;
     font-weight: 700;
-    margin-right: 6px;
+    margin-right: 8px;
   }
 
   .sync-bar {
     position: absolute;
-    left: 16px; right: 16px; bottom: 6px;
+    left: 18px; right: 18px; bottom: 6px;
     font-size: 14px;
     color: #6E6E76;
     text-align: right;
@@ -324,35 +314,31 @@
 <div id="dimOverlay" class="dim-overlay"></div>
 
 <div class="board">
-  <div class="layout-table">
-    <div class="col-left">
-      <div class="left-wrap">
-        <div class="clock-box" id="clockBox" title="터치하면 12/24시간 전환">
-          <div class="clock-inner">
-            <div class="clock-cell">
-              <div class="date-line" id="dateText">----년 --월 --일</div>
-              <div class="time-line" id="timeText">00:00</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="cal-box">
-          <div class="cal-header" id="calHeader">----년 --월</div>
-          <div class="cal-table-wrap">
-            <table class="cal-table">
-              <thead>
-                <tr>
-                  <th class="cal-sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="cal-sat">토</th>
-                </tr>
-              </thead>
-              <tbody id="calBody"></tbody>
-            </table>
-          </div>
+  <div class="board-inner">
+    <div class="clock-box" id="clockBox" title="터치하면 12/24시간 전환">
+      <div class="clock-inner">
+        <div class="clock-cell">
+          <div class="date-line" id="dateText">----년 --월 --일</div>
+          <div class="time-line" id="timeText">00:00</div>
         </div>
       </div>
     </div>
 
-    <div class="col-right">
+    <div class="bottom-wrap">
+      <div class="cal-box">
+        <div class="cal-header" id="calHeader">----년 --월</div>
+        <div class="cal-table-wrap">
+          <table class="cal-table">
+            <thead>
+              <tr>
+                <th class="cal-sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="cal-sat">토</th>
+              </tr>
+            </thead>
+            <tbody id="calBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="sched-box">
         <div class="sched-top">
           <div class="sched-title">오늘의 스케줄</div>
@@ -557,7 +543,7 @@
   updateClock();
   setInterval(updateClock, 1000);
   loadEvents();
-  setInterval(loadEvents, 600000); // 10분마다 자동 갱신
+  setInterval(loadEvents, 600000);
 })();
 </script>
 </body>
