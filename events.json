@@ -1,5 +1,5 @@
 {
-  "updated_at": "12/30 11:23",
+  "updated_at": "12/30 12:21",
   "events": [
     {
       "date": "2026-12-02",
@@ -114,6 +114,12 @@
       "time": "12:00",
       "all_day": false,
       "title": "식사"
+    },
+    {
+      "date": "2026-12-30",
+      "time": "12:30",
+      "all_day": false,
+      "title": "JRE POINT 가입 및 연계"
     },
     {
       "date": "2026-12-30",
